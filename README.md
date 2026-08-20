@@ -6,7 +6,7 @@
 
 ## 在线演示
 
-📊 交互式预测工具（GitHub Pages）：`https://<你的用户名>.github.io/asphalt-temperature-prediction/`
+📊 交互式预测工具（GitHub Pages）：`https://waq-527.github.io/asphalt-temperature-prediction/`
 
 拖动"气温"和"风速"滑块，即可实时查看沥青冷却曲线、初压/复压/终压时间与有效压实窗口。
 
@@ -34,7 +34,7 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<你的用户名>/asphalt-temperature-prediction.git
+git clone https://github.com/waq-527/asphalt-temperature-prediction.git
 cd asphalt-temperature-prediction
 pip install -r requirements.txt
 
