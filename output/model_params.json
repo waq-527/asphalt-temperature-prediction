@@ -1,0 +1,169 @@
+{
+  "method": "RidgeCV + Leave-One-Out CV (scikit-learn)",
+  "n_samples": 20,
+  "selected_alpha": 0.001,
+  "alphas_tested": [
+    0.001,
+    0.01,
+    0.05,
+    0.1,
+    0.5,
+    1.0
+  ],
+  "cv_method": "LeaveOneOut",
+  "coefficients": {
+    "beta0": 0.056915,
+    "beta1": -0.001079,
+    "beta2": 0.000892
+  },
+  "performance": {
+    "r2": 0.8909,
+    "rmse": 0.00219
+  },
+  "interpretation": {
+    "beta1": "气温↑ → k↓ → 冷却变慢",
+    "beta2": "风速↑ → k↑ → 冷却变快"
+  },
+  "training_data": [
+    {
+      "label": "ACW14_无风",
+      "air_temp": 25,
+      "wind_kmh": 0,
+      "k_actual": 0.026974,
+      "k_predicted": 0.029934
+    },
+    {
+      "label": "ACW14_5kmh",
+      "air_temp": 25,
+      "wind_kmh": 5,
+      "k_actual": 0.029669,
+      "k_predicted": 0.034395
+    },
+    {
+      "label": "ACW14_10kmh",
+      "air_temp": 25,
+      "wind_kmh": 10,
+      "k_actual": 0.036947,
+      "k_predicted": 0.038857
+    },
+    {
+      "label": "ACW14_15kmh",
+      "air_temp": 25,
+      "wind_kmh": 15,
+      "k_actual": 0.044387,
+      "k_predicted": 0.043318
+    },
+    {
+      "label": "ACW14_白天9h",
+      "air_temp": 28,
+      "wind_kmh": 0,
+      "k_actual": 0.027948,
+      "k_predicted": 0.026696
+    },
+    {
+      "label": "ACW14_白天13h",
+      "air_temp": 33,
+      "wind_kmh": 0,
+      "k_actual": 0.021114,
+      "k_predicted": 0.0213
+    },
+    {
+      "label": "ACW14_白天17h",
+      "air_temp": 30,
+      "wind_kmh": 0,
+      "k_actual": 0.026116,
+      "k_predicted": 0.024538
+    },
+    {
+      "label": "ACW14_夜间21h",
+      "air_temp": 27,
+      "wind_kmh": 0,
+      "k_actual": 0.028657,
+      "k_predicted": 0.027776
+    },
+    {
+      "label": "ACW14_夜间1h",
+      "air_temp": 25,
+      "wind_kmh": 0,
+      "k_actual": 0.030225,
+      "k_predicted": 0.029934
+    },
+    {
+      "label": "ACW14_夜间5h",
+      "air_temp": 24,
+      "wind_kmh": 0,
+      "k_actual": 0.033471,
+      "k_predicted": 0.031013
+    },
+    {
+      "label": "ACB28_无风",
+      "air_temp": 25,
+      "wind_kmh": 0,
+      "k_actual": 0.028476,
+      "k_predicted": 0.029934
+    },
+    {
+      "label": "ACB28_5kmh",
+      "air_temp": 25,
+      "wind_kmh": 5,
+      "k_actual": 0.030118,
+      "k_predicted": 0.034395
+    },
+    {
+      "label": "ACB28_10kmh",
+      "air_temp": 25,
+      "wind_kmh": 10,
+      "k_actual": 0.038676,
+      "k_predicted": 0.038857
+    },
+    {
+      "label": "ACB28_15kmh",
+      "air_temp": 25,
+      "wind_kmh": 15,
+      "k_actual": 0.046643,
+      "k_predicted": 0.043318
+    },
+    {
+      "label": "ACB28_白天9h",
+      "air_temp": 28,
+      "wind_kmh": 0,
+      "k_actual": 0.026086,
+      "k_predicted": 0.026696
+    },
+    {
+      "label": "ACB28_白天13h",
+      "air_temp": 33,
+      "wind_kmh": 0,
+      "k_actual": 0.02004,
+      "k_predicted": 0.0213
+    },
+    {
+      "label": "ACB28_白天17h",
+      "air_temp": 30,
+      "wind_kmh": 0,
+      "k_actual": 0.024914,
+      "k_predicted": 0.024538
+    },
+    {
+      "label": "ACB28_夜间21h",
+      "air_temp": 27,
+      "wind_kmh": 0,
+      "k_actual": 0.029664,
+      "k_predicted": 0.027776
+    },
+    {
+      "label": "ACB28_夜间1h",
+      "air_temp": 25,
+      "wind_kmh": 0,
+      "k_actual": 0.031183,
+      "k_predicted": 0.029934
+    },
+    {
+      "label": "ACB28_夜间5h",
+      "air_temp": 24,
+      "wind_kmh": 0,
+      "k_actual": 0.034216,
+      "k_predicted": 0.031013
+    }
+  ]
+}

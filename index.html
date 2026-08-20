@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>沥青摊铺温度预测</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f9f9f7;color:#111;padding:24px;max-width:1100px;margin:0 auto}
+h1{font-size:20px;margin-bottom:4px}
+.sub{color:#666;font-size:13px;margin-bottom:20px}
+.tabs{display:flex;gap:0}
+.tab{padding:10px 22px;border:1px solid #ddd;border-bottom:none;background:#f9f9f7;color:#666;font-size:14px;cursor:pointer;border-radius:6px 6px 0 0;font-family:inherit}
+.tab.on{background:#fff;color:#111;font-weight:600;border-color:#ccc}
+.content{display:none;background:#fff;border:1px solid #ccc;border-radius:0 6px 6px 6px;padding:20px}
+.content.on{display:block}
+h3{font-size:14px;font-weight:600;margin:18px 0 8px}
+h3:first-child{margin-top:0}
+img.chart{width:100%;max-width:100%;display:block;border:1px solid #eee;border-radius:4px}
+.ctls{display:flex;gap:20px;align-items:center;padding:14px 18px;background:#f5f7fa;border-radius:8px;margin-bottom:14px}
+.ctl label{font-size:13px;color:#666;margin-right:6px}
+.ctl input[type=range]{width:180px;vertical-align:middle}
+.ctl .v{font-size:15px;font-weight:600;color:#2a78d6;margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.card{text-align:center;padding:14px 6px;border-radius:6px;font-size:12px}
+.card .lbl{font-size:11px;margin-bottom:3px}
+.card .t{font-size:24px;font-weight:700}
+.card .sub{font-size:10px;color:#666;margin-top:2px}
+.c1{background:#FFF0F0;border:1px solid #FFD0D0}.c1 .t{color:#E74C3C}
+.c2{background:#FFF8F0;border:1px solid #FFE0C0}.c2 .t{color:#F39C12}
+.c3{background:#F0F6FF;border:1px solid #D0E0FF}.c3 .t{color:#3498DB}
+.c4{background:#F5F5F5;border:1px solid #E0E0E0}.c4 .t{color:#95A5A6}
+.advice{padding:12px 16px;background:#EBF5FB;border-radius:6px;font-size:13px;margin-top:10px}
+.advice strong{color:#2a78d6}
+.pred-canvas{width:100%;display:block;border:1px solid #eee;border-radius:4px}
+</style>
+</head>
+<body>
+
+<h1>🛣️ 沥青摊铺温度预测工具</h1>
+<p class="sub">RidgeCV + Leave-One-Out CV · k = 0.056915 + -0.001079×T<sub>air</sub> + 0.000892×Wind · R² = 0.8909 · Hashim et al. (2016)</p>
+
+<div class="tabs">
+  <button class="tab on" onclick="showTab('data')">📊 实验数据</button>
+  <button class="tab" onclick="showTab('pred')">🔮 温度预测</button>
+</div>
+
+<div id="tab-data" class="content on">
+  <h3>变量1: 风速影响 (控制 T<sub>air</sub>=25°C)</h3>
+  <img class="chart" src="output/fig1_wind_effect.png" alt="风速影响">
+  <h3>变量2: 气温影响 (控制 Wind=0)</h3>
+  <img class="chart" src="output/fig2_temp_effect.png" alt="气温影响">
+  <h3>模型回归: 预测 k vs 实测 k</h3>
+  <img class="chart" src="output/fig3_regression.png" alt="回归">
+</div>
+
+<div id="tab-pred" class="content">
+  <div class="ctls">
+    <div class="ctl"><label>🌡️ 气温</label><input type="range" id="air" min="0" max="40" value="22" step="0.5" oninput="upd()"><span class="v" id="airv">22°C</span></div>
+    <div class="ctl"><label>💨 风速</label><input type="range" id="wnd" min="0" max="20" value="2" step="0.5" oninput="upd()"><span class="v" id="wndv">2 km/h</span></div>
+  </div>
+  <canvas id="pc" class="pred-canvas" width="900" height="380"></canvas>
+  <div class="cards" id="cards"></div>
+  <div class="advice" id="advice"></div>
+</div>
+
+<script>
+// 模型参数 (由 train_model.py 训练输出, 运行后更新此处)
+const MODEL = {"b0":0.056915,"b1":-0.001079,"b2":0.000892,"R2":0.8909};
+const T0=160,Ts=80;
+function pk(a,w){return MODEL.b0+MODEL.b1*a+MODEL.b2*w}
+function Tt(t,a,k){return a+(T0-a)*Math.exp(-k*t)}
+function tT(T,a,k){if(T<=a)return 1e9;return -Math.log((T-a)/(T0-a))/k}
+
+function upd(){
+  const a=+document.getElementById('air').value,w=+document.getElementById('wnd').value;
+  document.getElementById('airv').textContent=a+'°C';
+  document.getElementById('wndv').textContent=w+' km/h';
+  const k=pk(a,w),t125=tT(125,a,k),t100=tT(100,a,k),t80=tT(80,a,k),tm=Math.max(t80*1.25,30);
+  const c=document.getElementById('pc'),dpr=window.devicePixelRatio||1;
+  const W=900,H=380,P={l:60,t:18,r:30,b:50},pw=W-P.l-P.r,ph=H-P.t-P.b;
+  c.width=W*dpr;c.height=H*dpr;c.style.width='100%';
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const x=t=>P.l+pw*t/tm,y=T=>P.t+ph*(1-(T-30)/140);
+  [[140,'#FFE8E8'],[125,'#FFF0E0'],[100,'#E8F0FF'],[80,'#F3F3F3']].forEach(([tz,cl])=>{const y1=y(tz),y2=y(tz===140?125:tz===125?100:tz===100?80:30);ctx.fillStyle=cl;ctx.fillRect(P.l,Math.min(y1,y2),pw,Math.abs(y2-y1))});
+  ctx.strokeStyle='#e8e8e8';ctx.lineWidth=0.5;
+  [40,60,80,100,125,140,160].forEach(T=>{const yy=y(T);ctx.beginPath();ctx.moveTo(P.l,yy);ctx.lineTo(W-P.r,yy);ctx.stroke()});
+  const ts=Math.ceil(tm/10);for(let t=0;t<=Math.ceil(tm);t+=ts){const xx=x(t);ctx.beginPath();ctx.moveTo(xx,P.t);ctx.lineTo(xx,H-P.b);ctx.stroke()}
+  ctx.fillStyle='#888';ctx.font='10px system-ui';
+  [40,60,80,100,125,140,160].forEach(T=>{ctx.textAlign='right';ctx.fillText(T+'°',P.l-6,y(T)+3)});
+  for(let t=0;t<=Math.ceil(tm);t+=ts){ctx.textAlign='center';ctx.fillText(Math.round(t)+'min',x(t),H-P.b+14)}
+  [[125,'#E74C3C','初压125°C'],[100,'#F39C12','复压100°C'],[80,'#3498DB','终压80°C']].forEach(([tz,cl,lb])=>{ctx.strokeStyle=cl;ctx.setLineDash([5,4]);ctx.globalAlpha=0.5;ctx.beginPath();ctx.moveTo(P.l,y(tz));ctx.lineTo(W-P.r,y(tz));ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.textAlign='right';ctx.fillStyle=cl;ctx.font='10px system-ui';ctx.fillText(lb,W-P.r-6,y(tz)-5)});
+  ctx.strokeStyle='#2a78d6';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();
+  for(let t=0;t<=tm;t+=0.5){const xx=x(t),yy=y(Tt(t,a,k));t===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy)}ctx.stroke();
+  [[t125,'#E74C3C','初压结束'],[t100,'#F39C12','复压结束'],[t80,'#3498DB','终压结束']].forEach(([tmk,cl,lb])=>{if(tmk>0&&tmk<tm){const Ty=Tt(tmk,a,k),xx=x(tmk),yy=y(Ty);ctx.fillStyle=cl;ctx.beginPath();ctx.arc(xx,yy,6,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(xx,yy,2.5,0,6.28);ctx.fill();ctx.fillStyle=cl;ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(tmk.toFixed(1)+'min',xx,yy-13);ctx.font='10px system-ui';ctx.fillText(lb,xx,yy+19)}});
+  ctx.fillStyle='#2a78d6';ctx.font='bold 13px system-ui';ctx.textAlign='right';ctx.fillText('k = '+k.toFixed(4),W-P.r-6,P.t+16);
+  document.getElementById('cards').innerHTML='<div class="card c1"><div class="lbl">初压 (125-140°C)</div><div class="t">'+t125.toFixed(1)+'<span style="font-size:13px"> min</span></div><div class="sub">最晚开始时间</div></div><div class="card c2"><div class="lbl">复压 (100-125°C)</div><div class="t">'+t100.toFixed(1)+'<span style="font-size:13px"> min</span></div><div class="sub">最晚开始 · 持续'+(t100-t125).toFixed(1)+'min</div></div><div class="card c3"><div class="lbl">终压 (80-100°C)</div><div class="t">'+t80.toFixed(1)+'<span style="font-size:13px"> min</span></div><div class="sub">结束时间 · 持续'+(t80-t100).toFixed(1)+'min</div></div><div class="card c4"><div class="lbl">⚠ 终止碾压</div><div class="t">'+t80.toFixed(1)+'<span style="font-size:13px"> min</span></div><div class="sub">降至'+Ts+'°C</div></div>';
+  document.getElementById('advice').innerHTML='<strong>📋 施工建议</strong> 摊铺后 <strong style="color:#E74C3C">'+Math.round(t125)+'min内</strong> 初压 · <strong style="color:#F39C12">'+Math.round(t100)+'min内</strong> 复压 · <strong style="color:#3498DB">'+Math.round(t80)+'min内</strong> 完成全部碾压 · 有效窗口 <strong>'+t80.toFixed(1)+' min</strong>';
+}
+function showTab(n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',(n==='data'&&t.textContent.includes('数据'))||(n==='pred'&&t.textContent.includes('预测'))));
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('on'));
+  document.getElementById('tab-'+n).classList.add('on');
+  if(n==='pred')upd();
+}
+upd();
+</script>
+</body>
+</html>
